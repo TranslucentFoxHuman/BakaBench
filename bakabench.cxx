@@ -33,7 +33,7 @@ void print_help(void) {
 				 "-m             Do not run the multicore benchmark.\n"
 				 "-d <SECOND>    Specify benchmark duration in second. (default: 10)\n"
 				 "-t <THREADS>   Specify number of threads.(default: actual number of CPU threads.)\n"
-				 "-s <MODE>      Stress test mode. Specifying 0 for MODE runs in \"singlecore mode A\", 1 runs \"singlecore mode B, 2 runs multicore benchmark.\n"
+				 "-s <MODE>      Stress test mode. Specifying 0 for MODE runs in singlecore mode, 1 runs multicore mode.\n"
 				 "-h, --help     Print this help.\n"
 				 "-v, --version  Print version information\n" << std::endl;
 }
@@ -88,7 +88,22 @@ void __attribute__((optimize("O0"))) benchmark_singlecore_B(void) {
 	}
 }
 
-void stress_test(int mode) {
+void stress_test(int mode,int threadcnt) {
+	if (mode == 0) {
+		unsigned long long score = 0;
+		while (true) {
+		   score++;
+		}
+	} else if (mode == 1) {
+		std::vector<std::thread> threads;
+		for (int i=0;i < threadcnt-1;++i) {
+			threads.emplace_back(benchmark,i);
+		}
+		unsigned long long score = 0;
+		while (running == true) {
+			score++;
+		}
+	}
 }
 
 int main(int argc,char** argv) {
@@ -119,8 +134,13 @@ int main(int argc,char** argv) {
 		} else if (std::string(argv[i]) == "-m") {
 			runmulti = false;
 		} else if (std::string(argv[i]) == "-s") {
-			stress_test(argv[i+1]);
-			i++;
+			if (std::stoi(std::string(argv[i+1])) != 0 && std::stoi(std::string(argv[i+1])) != 1) {
+				std::cout << "Unrecognized MODE: " << std::string(argv[i+1]) << std::endl;
+				return 1;
+			} else {
+				stress_test(std::stoi(std::string(argv[i+1])),threadcnt);
+				i++;
+			}
 		} else {
 			std::cout << "Unknown option: " << argv[i] << std::endl;
 			return 1;
