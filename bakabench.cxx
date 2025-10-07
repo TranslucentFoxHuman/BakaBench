@@ -1,4 +1,4 @@
-#define __BAKABENCH_VERSION__ "0.1"
+#define __BAKABENCH_VERSION__ "1.0.0"
 
 /* BakaBench - The simplest, most straightforward, and "Baka"(foolest) benchmark program in the world.
  * Version 0.1p
@@ -100,7 +100,7 @@ void stress_test(int mode,int threadcnt) {
 			threads.emplace_back(benchmark,i);
 		}
 		unsigned long long score = 0;
-		while (running == true) {
+		while (true) {
 			score++;
 		}
 	}
@@ -112,7 +112,7 @@ int main(int argc,char** argv) {
 	bool runb = true;
 	bool runmulti = true;
 	int durint = 10;
-	int threadcnt = 0;
+	int threadcnt = std::thread::hardware_concurrency();
 	
 	for (int i=1;i<argc;i++) {
 		if (std::string(argv[i]) == "-h" || std::string(argv[i]) == "--help") {
@@ -134,6 +134,10 @@ int main(int argc,char** argv) {
 		} else if (std::string(argv[i]) == "-m") {
 			runmulti = false;
 		} else if (std::string(argv[i]) == "-s") {
+			if (i+1 == argc) {
+				std::cout << "Missing MODE" << std::endl;
+				return 1;
+			}
 			if (std::stoi(std::string(argv[i+1])) != 0 && std::stoi(std::string(argv[i+1])) != 1) {
 				std::cout << "Unrecognized MODE: " << std::string(argv[i+1]) << std::endl;
 				return 1;
@@ -152,9 +156,7 @@ int main(int argc,char** argv) {
 		return 2;
 	}
 
-	if (threadcnt == 0) {
-		threadcnt = std::thread::hardware_concurrency();
-	}
+	
 
 	{
 		std::cout << "BakaBench - Version " << __BAKABENCH_VERSION__ <<std::endl;
