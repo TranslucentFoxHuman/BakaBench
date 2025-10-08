@@ -26,6 +26,7 @@ Options:
 -m             Do not run the multicore benchmark.
 -d <SECOND>    Specify benchmark duration in second. (default: 10)
 -t <THREADS>   Specify number of threads.(default: actual number of CPU threads.)-h, --help    Print this help.
+-s <MODE>      Stress test mode. Specifying 0 for MODE runs in singlecore mode, 1 runs multicore mode.
 -v, --version  Print version information
 ```
 
